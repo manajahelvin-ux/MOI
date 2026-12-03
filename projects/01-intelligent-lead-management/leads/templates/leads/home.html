@@ -1,0 +1,32 @@
+{% extends "leads/base.html" %}
+{% block title %}Accueil — Intelligent Lead Management{% endblock %}
+{% block content %}
+<div class="row align-items-center mb-4">
+  <div class="col-lg-7">
+    <h1 class="display-6 fw-bold">Vos prospects, qualifiés en 2 minutes.</h1>
+    <p class="lead">Un prospect contacte votre entreprise → notre agent IA identifie son besoin et pose les questions de qualification → les données validées entrent dans votre CRM → le commercial est notifié et les relances sont suivies automatiquement.</p>
+    <p><span class="badge bg-success">Moins de tâches manuelles</span> <span class="badge bg-info text-dark">Meilleur suivi des prospects</span> <span class="badge bg-warning text-dark">Relances jamais oubliées</span></p>
+    <a href="{% url 'qualify' %}" class="btn btn-primary btn-lg">Lancer la qualification IA →</a>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">Voir le CRM démo</a>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">📝 Demande rapide</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'qualify' %}">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button class="btn btn-primary w-100" type="submit">Continuer vers la qualification →</button>
+          <p class="small text-muted mt-2 mb-0">Étape 1/2 : coordonnées + besoin. Étape 2 : budget, délai, taille (analyse IA).</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>1️⃣ Contact</h5><p class="mb-0">Formulaire web ou page conversationnelle. Aucune donnée perdue, tout est centralisé.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>2️⃣ Qualification IA</h5><p class="mb-0">L'agent identifie le besoin, pose 3 questions (budget, délai, taille) et calcule un score 0-100.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>3️⃣ CRM + Relances</h5><p class="mb-0">Fiche complète, priorité 🔥/🟡/🔵, notification commercial, relances planifiées et suivies.</p></div></div></div>
+</div>
+{% endblock %}

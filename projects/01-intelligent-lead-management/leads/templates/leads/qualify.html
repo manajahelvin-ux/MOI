@@ -1,0 +1,28 @@
+{% extends "leads/base.html" %}
+{% block title %}Qualification IA — Étape {{ etape }}/2{% endblock %}
+{% block content %}
+<h1>Qualification IA <span class="text-muted fs-4">— Étape {{ etape }}/2</span></h1>
+<div class="progress mb-3" role="progressbar" aria-valuenow="{{ etape }}" aria-valuemin="1" aria-valuemax="2">
+  <div class="progress-bar" style="width: {% if etape == 1 %}50%{% else %}100%{% endif %}"></div>
+</div>
+
+{% if etape == 1 %}
+  <div class="alert alert-info">🤖 <strong>Agent IA :</strong> Bonjour ! Pour bien comprendre votre besoin, commencez par vos coordonnées et une description en quelques phrases.</div>
+{% else %}
+  <div class="alert alert-info">🤖 <strong>Agent IA :</strong> Merci ! Trois questions rapides pour qualifier votre demande et prioriser le traitement.</div>
+{% endif %}
+
+<div class="card shadow-sm"><div class="card-body">
+<form method="post">
+  {% csrf_token %}
+  {% if etape == 1 %}
+    {% for q in questions %}<p class="fw-semibold">{{ q.question }} <span class="text-muted fw-normal small">{{ q.aide }}</span></p>{% endfor %}
+  {% endif %}
+  {{ form.as_p }}
+  <div class="d-flex gap-2">
+    {% if etape == 2 %}<a href="{% url 'qualify' %}" class="btn btn-outline-secondary">← Retour</a>{% endif %}
+    <button class="btn btn-primary" type="submit">{% if etape == 1 %}Continuer →{% else %}Analyser avec l'agent IA →{% endif %}</button>
+  </div>
+</form>
+</div></div>
+{% endblock %}

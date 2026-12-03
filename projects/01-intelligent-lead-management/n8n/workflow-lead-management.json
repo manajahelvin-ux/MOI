@@ -1,0 +1,186 @@
+{
+  "name": "Intelligent Lead Management — Qualification + Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-qualification",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook — Nouveau prospect",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "POST",
+        "url": "={{ $env.DJANGO_WEBHOOK_URL || 'http://host.docker.internal:8000/webhook/prospect/' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"nom\": $json.nom,\n  \"email\": $json.email,\n  \"telephone\": $json.telephone || \"\",\n  \"entreprise\": $json.entreprise || \"\",\n  \"secteur\": $json.secteur || \"\",\n  \"besoin\": $json.besoin,\n  \"budget\": $json.budget || \"inconnu\",\n  \"delai\": $json.delai || \"inconnu\",\n  \"taille\": $json.taille || \"inconnu\"\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Django — Créer + qualifier (CRM)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json.priorite }}",
+              "rightValue": "chaud",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "IF — Prospect chaud ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "channel": "slack",
+        "text": "🔥 Nouveau prospect CHAUD (score {{ $json.score }}/100) : {{ $json.nom }} — {{ $json.entreprise || $json.email }}. Fiche CRM : {{ $json.url_crm }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Slack — Alerte commercial (chaud)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "channel": "slack",
+        "text": "Nouveau prospect qualifié (score {{ $json.score }}/100, {{ $json.priorite }}) : {{ $json.nom }}. Fiche CRM : {{ $json.url_crm }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Slack — Info (tiède/froid)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [900, 400]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "={{ $env.GOOGLE_SHEET_ID || 'REMPLACER_PAR_ID_GOOGLE_SHEET' }}",
+        "sheetName": "Prospects",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toISO() }}",
+            "Nom": "={{ $json.nom }}",
+            "Email": "={{ $json.email }}",
+            "Entreprise": "={{ $json.entreprise }}",
+            "Score": "={{ $json.score }}",
+            "Priorité": "={{ $json.priorite }}",
+            "URL CRM": "={{ $json.url_crm }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Google Sheets — Journal des prospects",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.2,
+      "position": [1120, 300]
+    }
+  ],
+  "connections": {
+    "Webhook — Nouveau prospect": {
+      "main": [
+        [
+          {
+            "node": "Django — Créer + qualifier (CRM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Django — Créer + qualifier (CRM)": {
+      "main": [
+        [
+          {
+            "node": "IF — Prospect chaud ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Prospect chaud ?": {
+      "main": [
+        [
+          {
+            "node": "Slack — Alerte commercial (chaud)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack — Info (tiède/froid)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack — Alerte commercial (chaud)": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets — Journal des prospects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack — Info (tiède/froid)": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets — Journal des prospects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

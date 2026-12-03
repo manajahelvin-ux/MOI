@@ -1,0 +1,27 @@
+# Stack démo : Django (SQLite) + n8n. PostgreSQL en production : voir FICHE_TECHNIQUE.md
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=True
+      - ALLOWED_HOSTS=*
+      - COMMERCIAL_EMAIL=commercial@entreprise-exemple.com
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - N8N_WEBHOOK_URL=http://n8n:5678/webhook/lead-qualification
+    volumes:
+      - .:/app
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    environment:
+      - DJANGO_WEBHOOK_URL=http://web:8000/webhook/prospect/
+
+volumes:
+  n8n_data:
