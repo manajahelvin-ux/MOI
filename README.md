@@ -16,6 +16,10 @@
 - [`Plan_professionnel_freelance_2027_sections_1_a_8.docx`](Plan_professionnel_freelance_2027_sections_1_a_8.docx) — plan source (9 pages, sections 1 à 8)
 - [`docs/assets/infographie_plan_2027.png`](docs/assets/infographie_plan_2027.png) — infographie de synthèse
 
+## Projets portfolio
+
+- [`projects/01-intelligent-lead-management/`](projects/01-intelligent-lead-management/README.md) — **Projet 1 (prioritaire) : Intelligent Lead Management** — formulaire → agent IA → CRM Django → notification + relances (Django, n8n, Python, API LLM, PostgreSQL). Démo locale : `python manage.py runserver`.
+
 ## Objectif en une phrase
 
 Vendre des prestations concrètes (automatisation n8n, assistants IA/RAG, CRM/apps Django) pour générer des revenus en 2027 — objectif de travail : 1 000 à 1 200 $/mois régulier en décembre 2027 (hypothèse à tester, pas une garantie).

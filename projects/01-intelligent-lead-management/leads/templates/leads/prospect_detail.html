@@ -1,0 +1,41 @@
+{% extends "leads/base.html" %}
+{% block title %}Fiche prospect — {{ prospect.nom }}{% endblock %}
+{% block content %}
+<a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary mb-2">← Retour au CRM</a>
+<h1>{{ prospect.nom }} <span class="text-muted fs-4">{{ prospect.entreprise|default:"" }}</span></h1>
+<p>{{ prospect.get_priorite_display }} · Score {{ prospect.score }}/100 · <span class="badge bg-secondary">{{ prospect.get_statut_display }}</span></p>
+<div class="progress mb-3"><div class="progress-bar" style="width:{{ prospect.score }}%"></div></div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-header fw-bold">🤖 Analyse IA</div><div class="card-body">
+      <p><strong>Résumé :</strong> {{ prospect.resume_ia|default:"—" }}</p>
+      <p><strong>Prochaine action :</strong> {{ prospect.prochaine_action|default:"—" }}</p>
+      <p class="mb-0"><strong>Besoin :</strong> {{ prospect.besoin }}</p>
+    </div></div>
+    <div class="card mb-3"><div class="card-header fw-bold">📋 Coordonnées & qualification</div><div class="card-body">
+      <p>Email : {{ prospect.email }}<br>Téléphone : {{ prospect.telephone|default:"—" }}<br>Secteur : {{ prospect.secteur|default:"—" }}<br>
+      Budget : {{ prospect.get_budget_display }} · Délai : {{ prospect.get_delai_display }} · Taille : {{ prospect.get_taille_display }}<br>
+      Source : {{ prospect.get_source_display }} · Commercial : {{ prospect.commercial|default:"—" }}<br>
+      Relance prévue : {{ prospect.date_relance|date:"d/m/Y H:i"|default:"—" }}<br>
+      <span class="text-muted small">Créé le {{ prospect.created_at|date:"d/m/Y H:i" }} · Mis à jour le {{ prospect.updated_at|date:"d/m/Y H:i" }}</span></p>
+    </div></div>
+    <div class="card mb-3"><div class="card-header fw-bold">📅 Relances ({{ relances.count }})</div><div class="card-body">
+      {% for r in relances %}
+        <p class="mb-1"><span class="badge {% if r.en_retard %}bg-danger{% elif r.statut == 'faite' %}bg-success{% else %}bg-secondary{% endif %}">{{ r.get_statut_display }}</span> {{ r.date_prevue|date:"d/m/Y H:i" }} — {{ r.get_canal_display }} {% if r.notes %}<br><span class="text-muted small">{{ r.notes }}</span>{% endif %}</p>
+      {% empty %}<p class="text-muted mb-0">Aucune relance planifiée.</p>{% endfor %}
+      <hr><form method="post">{% csrf_token %}<input type="hidden" name="relance" value="1">{{ form_relance.as_p }}<button class="btn btn-success btn-sm">+ Planifier une relance</button></form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-header fw-bold">✏️ Mettre à jour</div><div class="card-body">
+      <form method="post">{% csrf_token %}{{ form_statut.as_p }}<button class="btn btn-primary btn-sm">Enregistrer</button></form>
+    </div></div>
+    <div class="card"><div class="card-header fw-bold">✉️ Notifications envoyées</div><div class="card-body">
+      {% for n in notifications %}
+        <p class="mb-1 small"><strong>{{ n.get_canal_display }}</strong> → {{ n.destinataire }}<br><span class="text-muted">{{ n.sujet }} · {{ n.created_at|date:"d/m/Y H:i" }} · {{ n.get_statut_display }}</span></p>
+      {% empty %}<p class="text-muted mb-0 small">Aucune notification.</p>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

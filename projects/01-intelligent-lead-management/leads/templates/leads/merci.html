@@ -1,0 +1,23 @@
+{% extends "leads/base.html" %}
+{% block title %}Demande reçue — Merci{% endblock %}
+{% block content %}
+<div class="text-center py-4">
+  <div class="display-1">✅</div>
+  <h1>Merci {{ prospect.nom }} !</h1>
+  <p class="lead">Votre demande a bien été enregistrée et qualifiée par notre agent IA.</p>
+</div>
+<div class="row justify-content-center"><div class="col-lg-8">
+  <div class="card shadow-sm"><div class="card-body">
+    <h5>Récapitulatif</h5>
+    <p><strong>Entreprise :</strong> {{ prospect.entreprise|default:"—" }}<br>
+    <strong>Besoin :</strong> {{ prospect.besoin }}<br>
+    <strong>Budget :</strong> {{ prospect.get_budget_display }} · <strong>Délai :</strong> {{ prospect.get_delai_display }} · <strong>Taille :</strong> {{ prospect.get_taille_display }}</p>
+    <p><strong>Score de qualification :</strong> {{ prospect.score }}/100 — {{ prospect.get_priorite_display }}</p>
+    <div class="progress mb-3"><div class="progress-bar" style="width: {{ prospect.score }}%"></div></div>
+    <p><strong>Résumé IA :</strong> {{ prospect.resume_ia }}</p>
+    <p class="text-muted small">Un commercial vous recontactera selon la priorité de votre dossier. Un email de confirmation vient de vous être envoyé (démo : visible dans le terminal du serveur).</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">Retour à l'accueil</a>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Voir le CRM (démo)</a>
+  </div></div>
+</div></div>
+{% endblock %}

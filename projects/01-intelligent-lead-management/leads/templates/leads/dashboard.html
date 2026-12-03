@@ -1,0 +1,46 @@
+{% extends "leads/base.html" %}
+{% block title %}CRM — Tableau de bord{% endblock %}
+{% block content %}
+<h1>CRM — Prospects qualifiés</h1>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="display-6 fw-bold">{{ stats.total }}</div><div class="text-muted">Prospects</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="display-6 fw-bold text-danger">{{ stats.chauds }}</div><div class="text-muted">🔥 Chauds (≥70)</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="display-6 fw-bold">{{ stats.nouveaux }}</div><div class="text-muted">Nouveaux</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="display-6 fw-bold text-warning">{{ stats.relances_retard }}</div><div class="text-muted">Relances en retard</div></div></div></div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><select name="statut" class="form-select"><option value="">Tous statuts</option>{% for v,l in statuts %}<option value="{{ v }}" {% if statut_filtre == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><select name="priorite" class="form-select"><option value="">Toutes priorités</option>{% for v,l in priorites %}<option value="{{ v }}" {% if priorite_filtre == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filtrer</button></div>
+  <div class="col-md-2"><a href="{% url 'dashboard' %}" class="btn btn-outline-secondary w-100">Réinitialiser</a></div>
+</form>
+
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Prospect</th><th>Besoin</th><th>Score</th><th>Priorité</th><th>Statut</th><th>Date</th><th></th></tr></thead>
+  <tbody>
+  {% for p in prospects %}
+    <tr>
+      <td><strong>{{ p.nom }}</strong><br><span class="text-muted small">{{ p.entreprise|default:"—" }} · {{ p.email }}</span></td>
+      <td>{{ p.besoin|truncatechars:90 }}</td>
+      <td><div class="progress" style="width:90px"><div class="progress-bar" style="width:{{ p.score }}%"></div></div><small>{{ p.score }}/100</small></td>
+      <td>{{ p.get_priorite_display }}</td>
+      <td><span class="badge bg-secondary">{{ p.get_statut_display }}</span></td>
+      <td><small>{{ p.created_at|date:"d/m/Y" }}</small></td>
+      <td><a href="{% url 'prospect_detail' p.pk %}" class="btn btn-sm btn-outline-primary">Ouvrir</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="text-center text-muted py-4">Aucun prospect. Lancez une qualification ou chargez les données démo (<code>python manage.py seed_demo</code>).</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+{% if relances_retard %}
+<h3 class="mt-4 text-danger">⚠️ Relances en retard</h3>
+<ul class="list-group mb-3">{% for r in relances_retard %}<li class="list-group-item d-flex justify-content-between"><span><a href="{% url 'prospect_detail' r.prospect.pk %}">{{ r.prospect.nom }}</a> — {{ r.date_prevue|date:"d/m/Y H:i" }} ({{ r.get_canal_display }})</span><a href="{% url 'relance_faite' r.pk %}" class="btn btn-sm btn-success">Marquer faite</a></li>{% endfor %}</ul>
+{% endif %}
+{% if relances_a_venir %}
+<h3 class="mt-4">📅 Prochaines relances</h3>
+<ul class="list-group">{% for r in relances_a_venir %}<li class="list-group-item d-flex justify-content-between"><span><a href="{% url 'prospect_detail' r.prospect.pk %}">{{ r.prospect.nom }}</a> — {{ r.date_prevue|date:"d/m/Y H:i" }} ({{ r.get_canal_display }})</span><a href="{% url 'relance_faite' r.pk %}" class="btn btn-sm btn-outline-success">Marquer faite</a></li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

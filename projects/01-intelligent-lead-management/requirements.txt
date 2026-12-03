@@ -1,0 +1,4 @@
+Django>=5.0,<6.0
+# Aucune autre dépendance : l'agent IA utilise urllib (stdlib) pour OpenRouter,
+# les notifications utilisent le backend email Django + urllib pour le webhook n8n.
+# PostgreSQL en production : ajouter psycopg[binary] et configurer DATABASES.

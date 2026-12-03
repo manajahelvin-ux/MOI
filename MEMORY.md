@@ -106,7 +106,7 @@ Détail complet : `docs/04-apprentissage-notes.md`. Docs officielles : `docs/02-
 - [ ] RAG/pgvector — assistant documentaire
 - [ ] Web — dashboard responsive
 - [ ] Git/Sécurité — PR + checklist prod
-- [ ] Projet portfolio 1 — Lead Management
+- [x] Projet portfolio 1 — Lead Management (MVP livré le 03/12/2026 : `projects/01-intelligent-lead-management/` — CRM Django + agent IA + webhook n8n, 8/8 tests OK)
 - [ ] Projet portfolio 2 — Email Assistant
 - [ ] Projet portfolio 3 — Stock & Cash (MG)
 - [ ] Projet portfolio 4 — Document Processing
@@ -124,3 +124,4 @@ Détail complet : `docs/04-apprentissage-notes.md`. Docs officielles : `docs/02-
 - `docs/03-formations.md` — parcours de formation
 - `docs/04-apprentissage-notes.md` — notes d'apprentissage
 - `skills/freelance-ai-automation-2027/SKILL.md` — skill dédiée
+- `projects/01-intelligent-lead-management/` — Projet 1 : Intelligent Lead Management (CRM Django + agent IA + n8n)

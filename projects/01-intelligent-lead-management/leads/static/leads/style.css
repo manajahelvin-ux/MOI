@@ -1,0 +1,6 @@
+/* Intelligent Lead Management — styles complémentaires (Bootstrap via CDN) */
+body { background: #f8f9fa; }
+.card { border-radius: 0.75rem; }
+.navbar-brand { letter-spacing: 0.02em; }
+.progress-bar { background: linear-gradient(90deg, #0d6efd, #6610f2); }
+.table td { vertical-align: middle; }
